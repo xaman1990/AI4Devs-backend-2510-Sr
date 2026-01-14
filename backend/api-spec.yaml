@@ -185,4 +185,376 @@ paths:
           description: Invalid file type, only PDF and DOCX are allowed
         '500':
           description: Error during the file upload process
+  /positions/{id}/candidates:
+    get:
+      summary: Get candidates in process for a position
+      description: Retrieves all candidates who are in the selection process for a specific position. Returns candidate information including full name, current interview step, and average interview score.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the position
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      responses:
+        '200':
+          description: Successfully retrieved candidates for the position
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  positionId:
+                    type: integer
+                    description: The ID of the position
+                    example: 1
+                  positionTitle:
+                    type: string
+                    description: The title of the position
+                    example: "Software Engineer"
+                  totalCandidates:
+                    type: integer
+                    description: Total number of candidates in process
+                    example: 3
+                  candidates:
+                    type: array
+                    description: List of candidates in the selection process
+                    items:
+                      type: object
+                      properties:
+                        candidateId:
+                          type: integer
+                          description: The ID of the candidate
+                          example: 1
+                        fullName:
+                          type: string
+                          description: Full name of the candidate (firstName + lastName)
+                          example: "John Doe"
+                        email:
+                          type: string
+                          description: Email address of the candidate
+                          example: "john.doe@gmail.com"
+                        applicationId:
+                          type: integer
+                          description: The ID of the application
+                          example: 1
+                        applicationDate:
+                          type: string
+                          format: date-time
+                          description: Date when the candidate applied
+                          example: "2024-01-15T10:30:00Z"
+                        currentInterviewStep:
+                          type: object
+                          nullable: true
+                          description: Current interview step information
+                          properties:
+                            id:
+                              type: integer
+                              example: 2
+                            name:
+                              type: string
+                              example: "Technical Interview"
+                            orderIndex:
+                              type: integer
+                              example: 2
+                            interviewType:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  example: 2
+                                name:
+                                  type: string
+                                  example: "Technical Interview"
+                                description:
+                                  type: string
+                                  example: "Assess technical skills"
+                        averageScore:
+                          type: number
+                          nullable: true
+                          format: float
+                          description: Average score from all interviews (null if no interviews)
+                          example: 4.5
+                        totalInterviews:
+                          type: integer
+                          description: Total number of interviews conducted
+                          example: 2
+                        interviews:
+                          type: array
+                          description: List of interviews conducted
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                example: 1
+                              interviewDate:
+                                type: string
+                                format: date-time
+                                example: "2024-01-20T14:00:00Z"
+                              score:
+                                type: integer
+                                nullable: true
+                                example: 5
+                              result:
+                                type: string
+                                nullable: true
+                                example: "Passed"
+                              interviewStepName:
+                                type: string
+                                example: "Initial Screening"
+              example:
+                positionId: 1
+                positionTitle: "Software Engineer"
+                totalCandidates: 1
+                candidates:
+                  - candidateId: 1
+                    fullName: "John Doe"
+                    email: "john.doe@gmail.com"
+                    applicationId: 1
+                    applicationDate: "2024-01-15T10:30:00Z"
+                    currentInterviewStep:
+                      id: 2
+                      name: "Technical Interview"
+                      orderIndex: 2
+                      interviewType:
+                        id: 2
+                        name: "Technical Interview"
+                        description: "Assess technical skills"
+                    averageScore: 4.5
+                    totalInterviews: 2
+                    interviews:
+                      - id: 1
+                        interviewDate: "2024-01-20T14:00:00Z"
+                        score: 5
+                        result: "Passed"
+                        interviewStepName: "Initial Screening"
+                      - id: 2
+                        interviewDate: "2024-01-25T10:00:00Z"
+                        score: 4
+                        result: "Passed"
+                        interviewStepName: "Technical Interview"
+        '400':
+          description: Bad request (invalid position ID format)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid ID format"
+                  message:
+                    type: string
+                    example: "Position ID must be a valid number"
+        '404':
+          description: Position not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Position not found"
+                  message:
+                    type: string
+                    example: "No position found with id: 999"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal Server Error"
+                  message:
+                    type: string
+                    example: "An unexpected error occurred while retrieving candidates"
+  /candidates/{id}/stage:
+    put:
+      summary: Update candidate interview stage
+      description: Updates the current interview stage (step) for a specific candidate's application. This endpoint allows moving candidates forward or backward in the interview process flow. The interview step must belong to the same interview flow as the position.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the candidate
+          schema:
+            type: integer
+            minimum: 1
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - applicationId
+                - interviewStepId
+              properties:
+                applicationId:
+                  type: integer
+                  description: The ID of the application to update
+                  minimum: 1
+                  example: 1
+                interviewStepId:
+                  type: integer
+                  description: The ID of the new interview step
+                  minimum: 1
+                  example: 2
+            example:
+              applicationId: 1
+              interviewStepId: 2
+      responses:
+        '200':
+          description: Candidate stage updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Candidate stage updated successfully"
+                  data:
+                    type: object
+                    properties:
+                      applicationId:
+                        type: integer
+                        example: 1
+                      candidateId:
+                        type: integer
+                        example: 1
+                      candidateName:
+                        type: string
+                        example: "John Doe"
+                      positionId:
+                        type: integer
+                        example: 1
+                      positionTitle:
+                        type: string
+                        example: "Software Engineer"
+                      previousInterviewStep:
+                        type: object
+                        nullable: true
+                        properties:
+                          id:
+                            type: integer
+                            example: 1
+                          name:
+                            type: string
+                            example: "Initial Screening"
+                          orderIndex:
+                            type: integer
+                            example: 1
+                      currentInterviewStep:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            example: 2
+                          name:
+                            type: string
+                            example: "Technical Interview"
+                          orderIndex:
+                            type: integer
+                            example: 2
+                          interviewType:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                example: 2
+                              name:
+                                type: string
+                                example: "Technical Interview"
+                              description:
+                                type: string
+                                example: "Assess technical skills"
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        example: "2024-01-30T10:30:00Z"
+              example:
+                message: "Candidate stage updated successfully"
+                data:
+                  applicationId: 1
+                  candidateId: 1
+                  candidateName: "John Doe"
+                  positionId: 1
+                  positionTitle: "Software Engineer"
+                  previousInterviewStep:
+                    id: 1
+                    name: "Initial Screening"
+                    orderIndex: 1
+                  currentInterviewStep:
+                    id: 2
+                    name: "Technical Interview"
+                    orderIndex: 2
+                    interviewType:
+                      id: 2
+                      name: "Technical Interview"
+                      description: "Assess technical skills"
+                  updatedAt: "2024-01-30T10:30:00Z"
+        '400':
+          description: Bad request (invalid input data or invalid interview step)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid request data"
+                  message:
+                    type: string
+                    example: "applicationId and interviewStepId are required"
+        '404':
+          description: Candidate, application, or interview step not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    oneOf:
+                      - "Candidate not found"
+                      - "Application not found"
+                      - "Interview step not found"
+                  message:
+                    type: string
+                    example: "No candidate found with id: 999"
+        '409':
+          description: Application does not belong to the candidate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Application mismatch"
+                  message:
+                    type: string
+                    example: "Application 2 does not belong to candidate 1"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal Server Error"
+                  message:
+                    type: string
+                    example: "An unexpected error occurred while updating candidate stage"
 

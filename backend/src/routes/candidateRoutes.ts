@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { addCandidate, getCandidateById } from '../presentation/controllers/candidateController';
+import { addCandidate, getCandidateById, updateCandidateStageController } from '../presentation/controllers/candidateController';
 
 const router = Router();
 
@@ -11,6 +11,19 @@ router.post('/', async (req, res) => {
   } catch (error) {
     if (error instanceof Error) {
       res.status(400).send({ message: error.message });
+    } else {
+      res.status(500).send({ message: "An unexpected error occurred" });
+    }
+  }
+});
+
+// Ruta específica antes de /:id para evitar conflictos
+router.put('/:id/stage', async (req, res) => {
+  try {
+    await updateCandidateStageController(req, res);
+  } catch (error) {
+    if (error instanceof Error) {
+      res.status(500).send({ message: error.message });
     } else {
       res.status(500).send({ message: "An unexpected error occurred" });
     }

@@ -105,3 +105,62 @@ export const validateCandidateData = (data: any) => {
         validateCV(data.cv);
     }
 };
+
+export const validatePositionId = (id: number | string): number => {
+    const numId = typeof id === 'string' ? parseInt(id, 10) : id;
+    
+    if (isNaN(numId) || !isFinite(numId)) {
+        throw new Error('Position ID must be a valid number');
+    }
+    
+    if (numId <= 0) {
+        throw new Error('Position ID must be greater than 0');
+    }
+    
+    return numId;
+};
+
+const validateApplicationId = (applicationId: number | string): number => {
+    const numId = typeof applicationId === 'string' ? parseInt(applicationId, 10) : applicationId;
+    
+    if (isNaN(numId) || !isFinite(numId)) {
+        throw new Error('Application ID must be a valid number');
+    }
+    
+    if (numId <= 0) {
+        throw new Error('Application ID must be greater than 0');
+    }
+    
+    return numId;
+};
+
+const validateInterviewStepId = (interviewStepId: number | string): number => {
+    const numId = typeof interviewStepId === 'string' ? parseInt(interviewStepId, 10) : interviewStepId;
+    
+    if (isNaN(numId) || !isFinite(numId)) {
+        throw new Error('Interview step ID must be a valid number');
+    }
+    
+    if (numId <= 0) {
+        throw new Error('Interview step ID must be greater than 0');
+    }
+    
+    return numId;
+};
+
+export const validateUpdateStageData = (data: any) => {
+    if (!data) {
+        throw new Error('Request body is required');
+    }
+    
+    if (data.applicationId === undefined || data.applicationId === null) {
+        throw new Error('applicationId is required');
+    }
+    
+    if (data.interviewStepId === undefined || data.interviewStepId === null) {
+        throw new Error('interviewStepId is required');
+    }
+    
+    validateApplicationId(data.applicationId);
+    validateInterviewStepId(data.interviewStepId);
+};
